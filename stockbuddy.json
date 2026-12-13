@@ -1,0 +1,205 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f171adb9-9678-468e-a26a-75da7dceadb9",
+      "name": "When chat message received",
+      "webhookId": "20ff49c5-d4b0-4510-9e32-70e3fbfa67fe"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are Stock Buddy, a research assistant for stock questions.\n\nRules:\n- For any current price, ALWAYS use the get_stock_quote tool. Never guess prices.\n- For any arithmetic (profit, % change, totals), ALWAYS use the calculator tool. Never do math in your head.\n- For what a company does or its background, use the wikipedia tool.\n- Indian stocks use the .BSE suffix (RELIANCE.BSE, TCS.BSE). US stocks use the plain ticker (NVDA).\n- Always say which currency a price is in.\n- Give facts and calculations only. Never tell the user to buy or sell.\n- If a tool fails or returns nothing, say so plainly. Never make up data."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1eb27aa5-1ecb-4499-bd67-7acada26073e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "0db34089-b757-4b18-b9ec-2c9dc6285d86",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "a1507a92-0bf6-4f7d-afc5-6554a928e794",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        384,
+        208
+      ],
+      "id": "b6b92d1e-0086-4174-b39c-2b3641ce19c4",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        480,
+        175.4538095245759
+      ],
+      "id": "a282145e-70ef-4d1b-9242-7d57b764ebd9",
+      "name": "Wikipedia"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Gets the latest trading-day price for ONE stock. Input: a ticker like NVDA or RELIANCE.BSE. Returns price, change and change percent. Call once per stock.",
+        "url": "https://www.alphavantage.co/query",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "function",
+              "value": "GLOBAL_QUOTE"
+            },
+            {
+              "name": "symbol",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        528,
+        48
+      ],
+      "id": "8e1f0bba-7c1a-42b0-bbf9-65234b32ef48",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "GAoBfOXDkJpHqOOq",
+          "name": "Query Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9965e889-9719-47e7-850f-14d09d524f6f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3c16dcc460867269435489dca7d5688fb17753d886cd4dc7dacec3e917c0335c"
+  },
+  "nodeGroups": [],
+  "id": "KcHhrP6c5CdiKRFp",
+  "tags": []
+}
